@@ -1,0 +1,4 @@
+detector,median_seconds_per_image,mean_seconds_per_image,device,threads,images,processor,raw_boxes,torch
+Faster R-CNN,1.4839,1.4797,cpu,6,500,"AMD64 Family 25 Model 68 Stepping 1, AuthenticAMD",112650,2.11.0+cu128
+RetinaNet,1.5493,1.5326,cpu,6,500,"AMD64 Family 25 Model 68 Stepping 1, AuthenticAMD",510927,2.11.0+cu128
+SSDlite,0.0332,0.0345,cpu,6,500,"AMD64 Family 25 Model 68 Stepping 1, AuthenticAMD",56053,2.11.0+cu128

@@ -33,6 +33,14 @@ def nms(boxes, scores, threshold):
     scores = np.asarray(scores, dtype=np.float64).reshape(-1)
     keep = []
     # STUDENT BEGIN 2.3
-    raise NotImplementedError("TODO 2.3: implement nms. See its docstring and the handout.")
+    order = np.argsort(-scores, kind="stable")      # decreasing score; equal scores keep the given order
+    while order.size > 0:
+        best = order[0]
+        keep.append(int(best))                      # the highest-scoring box still in the list stays
+        rest = order[1:]
+        if rest.size == 0:
+            break
+        overlap = iou(boxes[best], boxes[rest])
+        order = rest[overlap <= threshold]
     # STUDENT END 2.3
     return np.asarray(keep, dtype=int)

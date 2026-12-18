@@ -21,7 +21,10 @@ def to_corners(boxes_xywh):
     """
     b = np.asarray(boxes_xywh, dtype=np.float64).reshape(-1, 4)
     # STUDENT BEGIN 2.1
-    raise NotImplementedError("TODO 2.1: implement to_corners. See its docstring and the handout.")
+    corners = b.copy()
+    corners[:, 2] = b[:, 0] + b[:, 2]      # x2 = x + width
+    corners[:, 3] = b[:, 1] + b[:, 3]      # y2 = y + height
+    return corners
     # STUDENT END 2.1
 
 
@@ -46,5 +49,15 @@ def iou(box, boxes):
     a = np.asarray(box, dtype=np.float64).reshape(4)
     b = np.asarray(boxes, dtype=np.float64).reshape(-1, 4)
     # STUDENT BEGIN 2.2
-    raise NotImplementedError("TODO 2.2: implement iou. See its docstring and the handout.")
-    # STUDENT END 2.2
+    ix1 = np.maximum(a[0], b[:, 0])
+    iy1 = np.maximum(a[1], b[:, 1])
+    ix2 = np.minimum(a[2], b[:, 2])
+    iy2 = np.minimum(a[3], b[:, 3])
+    # Boxes that are apart give a negative width or height: clip to 0 so the intersection is empty (area 0).
+    inter = np.clip(ix2 - ix1, 0, None) * np.clip(iy2 - iy1, 0, None)
+    area_a = (a[2] - a[0]) * (a[3] - a[1])
+    area_b = (b[:, 2] - b[:, 0]) * (b[:, 3] - b[:, 1])
+    union = area_a + area_b - inter
+    out = np.zeros(len(b), dtype=np.float64)
+    np.divide(inter, union, out=out, where=union > 0)      # union 0 (both areas 0) stays 0
+    return out# STUDENT END 2.2

@@ -33,6 +33,22 @@ def run_detector(model, preprocess, images):
     """
     detections, seconds = [], []
     # STUDENT BEGIN 1.1
-    raise NotImplementedError("TODO 1.1: implement run_detector. See its docstring and the handout.")
+    with torch.no_grad():
+        for image_id, path in images:
+            image = Image.open(path).convert("RGB")
+            x = preprocess(image)                      # the tensor the model expects (not part of the timed call)
+            start = time.perf_counter()
+            out = model([x])[0]                        # the model call alone
+            seconds.append(time.perf_counter() - start)
+            boxes = out["boxes"].detach().cpu().numpy()    # (N, 4) corners x1, y1, x2, y2
+            scores = out["scores"].detach().cpu().numpy()
+            labels = out["labels"].detach().cpu().numpy()  # already COCO category ids
+            for (x1, y1, x2, y2), score, label in zip(boxes, scores, labels):
+                detections.append({
+                    "image_id": int(image_id),
+                    "category_id": int(label),
+                    "bbox": [float(x1), float(y1), float(x2 - x1), float(y2 - y1)],   # top-left corner, width, height
+                    "score": float(score),
+                })
     # STUDENT END 1.1
     return detections, seconds
