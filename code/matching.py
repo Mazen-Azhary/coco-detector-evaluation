@@ -48,6 +48,23 @@ def match(det_boxes, det_scores, det_images, gt_boxes, gt_images, iou_threshold=
     gt_images = np.asarray(gt_images).reshape(-1)
     correct = np.zeros(len(det_boxes), dtype=bool)
     # STUDENT BEGIN 3.1
-    raise NotImplementedError("TODO 3.1: implement match. See its docstring and the handout.")
+    # Group the true boxes by image once, keeping their given order (so ties go to the box listed first).
+    gt_by_image = {}
+    for g, image_id in enumerate(gt_images.tolist()):
+        gt_by_image.setdefault(image_id, []).append(g)
+    gt_by_image = {k: np.asarray(v, dtype=int) for k, v in gt_by_image.items()}
+    taken = np.zeros(len(gt_boxes), dtype=bool)
+
+    order = np.argsort(-det_scores, kind="stable")      # decreasing score; equal scores keep the given order
+    for d in order:
+        candidates = gt_by_image.get(det_images[d].item())
+        if candidates is None:                          # no true box of this class in its image: wrong
+            continue
+        overlap = iou(det_boxes[d], gt_boxes[candidates])
+        best = int(np.argmax(overlap))                  # argmax returns the first of equal IoUs
+        g = candidates[best]
+        if overlap[best] > iou_threshold and not taken[g]:
+            correct[d] = True
+            taken[g] = True                             # each true box is found at most once
     # STUDENT END 3.1
     return correct

@@ -23,7 +23,11 @@ def precision_recall(correct, n_gt):
     """
     correct = np.asarray(correct, dtype=bool).reshape(-1)
     # STUDENT BEGIN 3.2
-    raise NotImplementedError("TODO 3.2: implement precision_recall. See its docstring and the handout.")
+    tp = np.cumsum(correct, dtype=np.float64)               # correct among the first k
+    k = np.arange(1, len(correct) + 1, dtype=np.float64)    # detections so far
+    precision = tp / k
+    recall = tp / float(n_gt)
+    return precision, recall
     # STUDENT END 3.2
 
 
@@ -50,7 +54,16 @@ def average_precision(precision, recall):
     recall = np.asarray(recall, dtype=np.float64).reshape(-1)
     levels = np.linspace(0.0, 1.0, 101)
     # STUDENT BEGIN 3.3
-    raise NotImplementedError("TODO 3.3: implement average_precision. See its docstring and the handout.")
+    if precision.size == 0:
+        return 0.0
+    # Non-increasing from the right: each value becomes the largest precision at its position or any later one.
+    envelope = np.maximum.accumulate(precision[::-1])[::-1]
+    # For each level, the first position whose recall is at least that level (recall never decreases).
+    first = np.searchsorted(recall, levels, side="left")
+    sampled = np.zeros(len(levels), dtype=np.float64)       # 0 where the list never reaches the level
+    reached = first < len(recall)
+    sampled[reached] = envelope[first[reached]]
+    return float(sampled.mean())
     # STUDENT END 3.3
 
 
@@ -72,7 +85,10 @@ def mean_ap(ap_by_class, boxes_by_class):
         return 0.
     """
     # STUDENT BEGIN 3.4
-    raise NotImplementedError("TODO 3.4: implement mean_ap. See its docstring and the handout.")
+    classes = [c for c, n in boxes_by_class.items() if n > 0]   # classes with no boxes are left out
+    if not classes:
+        return 0.0
+    return float(np.mean([ap_by_class.get(c, 0.0) for c in classes]))   # no detections counts as AP 0
     # STUDENT END 3.4
 
 
@@ -99,5 +115,6 @@ def ap_over_thresholds(map_at, thresholds=THRESHOLDS):
         Their mean: COCO's AP.
     """
     # STUDENT BEGIN 3.5
-    raise NotImplementedError("TODO 3.5: implement ap_over_thresholds. See its docstring and the handout.")
+    per_threshold = np.array([map_at(float(t)) for t in thresholds], dtype=np.float64)
+    return per_threshold, float(per_threshold.mean())
     # STUDENT END 3.5
